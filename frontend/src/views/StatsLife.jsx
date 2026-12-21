@@ -29,12 +29,14 @@ const count = n => Number(n || 0).toLocaleString()
 const statsLine = parts => parts.filter(Boolean).join(' · ')
 
 // One card: a heading, the quiet way on to the module's own page, then whatever the module shows.
-// In the Month grid the bottom margin is the grid's gap, not the card's.
-function ModuleCard({ title, to, nav, note, children, inGrid = false }) {
-  return <div className="card" style={{ marginBottom: inGrid ? 0 : 12 }}>
+// Every card of this half shares the .lc treatment (margin, head layout, the note line under the
+// chart), so a stretch change never re-learns the layout. In the Month grid the card's own bottom
+// margin goes to the grid's gap.
+function ModuleCard({ title, to, nav, note, children }) {
+  return <div className="card lc">
     <div className="row between lg-head">
-      <div style={{ minWidth: 0 }}>
-        <h2 style={{ margin: 0 }}>{title}</h2>
+      <div className="lc-title">
+        <h2>{title}</h2>
         {note && <div className="muted small">{note}</div>}
       </div>
       <button type="button" className="iconbtn" aria-label={'Open ' + title} title={'Open ' + title} onClick={() => nav(to)}>
@@ -54,6 +56,14 @@ function LifeChart({ chart, color, unit }) {
 // Each stretch brings its own shape (LIFE_RANGES): the month a grid of day squares, the quarter
 // the weekly line, longer stretches one bar per month. The numbers stay the same whatever shows.
 const monthLabel = (key, long) => t(MONTHS[Number(key.slice(5, 7)) - 1]) + (long ? ' ' + key.slice(2, 4) : '')
+
+// The perfect-day grid's own key: the three reads of a square, so a full red square is never
+// read as "more minutes". The same ramp squares the calendar uses, named.
+const PerfectLegend = () => <div className="hm-legend pd-legend">
+  <span>Perfect</span><div className="hm-c l4" />
+  <span>Half kept</span><div className="hm-c l2" />
+  <span>Nothing yet</span><div className="hm-c l0" />
+</div>
 
 function StretchBody({ S, period, kind, chart, color, unit, fmt, open }) {
   if (period.bucket === 'day') {
@@ -117,10 +127,10 @@ export default function StatsLife() {
   const squares = [show.water, show.steps, show.sleep, show.food]
   const grid = period.bucket === 'day' && squares.filter(Boolean).length > 1
 
-  const perfectCard = show.perfect && <div className={'card' + (grid ? ' lg-span' : '')} style={{ marginBottom: grid ? 0 : 12 }}>
+  const perfectCard = show.perfect && <div className={'card lc' + (grid ? ' lg-span' : '')}>
       <div className="row between lg-head">
-      <div style={{ minWidth: 0 }}>
-        <h2 style={{ margin: 0 }}>Perfect days</h2>
+      <div className="lc-title">
+        <h2>Perfect days</h2>
         <div className="muted small">{stats.perfect.done} of {stats.perfect.owed} days kept every goal they owed</div>
       </div>
       {/* The whole story (badges, freezes, the week's XP) is /level's when Levels is on; without
@@ -133,19 +143,23 @@ export default function StatsLife() {
     {/* The month view keeps the square shape here too: the same red ramp, the levels reading
         as goals kept. Longer stretches use the rolling weekly grid as before. */}
     {period.bucket === 'day'
-      ? <MonthSquares S={S} from={period.from} values={perfectGrid} showDates
+      ? <>
+        <MonthSquares S={S} from={period.from} values={perfectGrid} showDates
           levelOf={v => v === 2 ? 4 : v === 1 ? 2 : 0}
           titleFor={v => v === 2 ? 'Perfect' : v === 1 ? 'Half kept' : ''}
           onDay={() => nav(isOn(S, 'levels') ? '/level' : '/life')} />
+        <PerfectLegend />
+      </>
       : <DayHeatmap S={S} weeks={Math.min(53, Math.ceil(period.days / 7) + 1)} values={perfectGrid}
-          titleFor={v => v === 2 ? 'Perfect' : v === 1 ? 'Half kept' : ''} onDay={() => nav(isOn(S, 'levels') ? '/level' : '/life')} />}
+          titleFor={v => v === 2 ? 'Perfect' : v === 1 ? 'Half kept' : ''} onDay={() => nav(isOn(S, 'levels') ? '/level' : '/life')}
+          legend={<PerfectLegend />} />}
   </div>
 
-  const waterCard = show.water && <ModuleCard inGrid={grid} title="Water" to="/water" nav={nav} note={`${count(stats.water.goal)} ml a day`}>
+  const waterCard = show.water && <ModuleCard title="Water" to="/water" nav={nav} note={`${count(stats.water.goal)} ml a day`}>
     <StretchBody S={S} period={period} kind="water" chart={charts.water} color="var(--blue)" unit="ml"
       fmt={v => `${count(v)} ml`} open={() => nav('/water')} />
-    <div className="muted small" style={{ marginTop: 6 }}>
-      {`${stats.water.met}/${stats.days}, ${count(stats.water.avg)} ml avg`}
+    <div className="lc-stats muted small">
+      <b>{stats.water.met}</b>/{stats.days}, {count(stats.water.avg)} ml avg
     </div>
   </ModuleCard>
 
@@ -154,32 +168,33 @@ export default function StatsLife() {
       `${stats.habits.allMetDays} of ${stats.habits.dueDays} days all kept`])}>
     {habitLines.length ? <div className="sect-b">
       {habitLines.map(r => <BarRow key={r.id} label={r.name} value={`${r.done}/${r.due}`} fill={r.pct}
-        tone={r.due && r.done === r.due ? 'in' : 'acc'} onClick={() => nav('/habits/' + r.id)} />)}
+        tone={r.due && r.done === r.due ? 'in' : 'acc'} onClick={() => nav('/habits/' + r.id)}
+        ariaLabel={`${r.name}: ${r.done} of ${r.due} days kept`} />)}
     </div> : <div className="muted small">No habits yet. Add one and it starts counting here.</div>}
   </ModuleCard>
 
-  const stepsCard = show.steps && <ModuleCard inGrid={grid} title="Steps" to="/steps" nav={nav} note={`${count(stats.steps.goal)} a day, read from Health Connect`}>
+  const stepsCard = show.steps && <ModuleCard title="Steps" to="/steps" nav={nav} note={`${count(stats.steps.goal)} a day, read from Health Connect`}>
     <StretchBody S={S} period={period} kind="steps" chart={charts.steps} color="var(--orange)" unit=""
       fmt={v => count(v)} open={() => nav('/steps')} />
-    <div className="muted small" style={{ marginTop: 6 }}>
-      {`${stats.steps.met}/${stats.days}, ${count(stats.steps.avg)} avg`}
+    <div className="lc-stats muted small">
+      <b>{stats.steps.met}</b>/{stats.days}, {count(stats.steps.avg)} avg
     </div>
   </ModuleCard>
 
-  const sleepCard = show.sleep && <ModuleCard inGrid={grid} title="Sleep" to="/sleep" nav={nav} note={`${fmtDur(stats.sleep.goal * 60000)} a night`}>
+  const sleepCard = show.sleep && <ModuleCard title="Sleep" to="/sleep" nav={nav} note={`${fmtDur(stats.sleep.goal * 60000)} a night`}>
     <StretchBody S={S} period={period} kind="sleep" chart={charts.sleep} color="var(--indigo)" unit=""
       fmt={v => fmtDur(v * 60000)} open={() => nav('/sleep')} />
-    <div className="muted small" style={{ marginTop: 6 }}>
-      {`${stats.sleep.met}/${stats.sleep.nights}, ${fmtDur(stats.sleep.avg * 60000)} avg`}
+    <div className="lc-stats muted small">
+      <b>{stats.sleep.met}</b>/{stats.sleep.nights}, {fmtDur(stats.sleep.avg * 60000)} avg
     </div>
   </ModuleCard>
 
-  const foodCard = show.food && <ModuleCard inGrid={grid} title="Food" to="/food" nav={nav}
+  const foodCard = show.food && <ModuleCard title="Food" to="/food" nav={nav}
     note={`${count(stats.food.kcalGoal)} kcal and ${stats.food.proteinGoal} g a day`}>
     <StretchBody S={S} period={period} kind="kcal" chart={charts.kcal} color="var(--green)" unit="kcal"
       fmt={v => `${count(v)} kcal`} open={() => nav('/food')} />
-    <div className="muted small" style={{ marginTop: 6 }}>
-      {`${stats.food.met}/${stats.food.days}, ${count(stats.food.kcal)} kcal, ${stats.food.protein} g protein`}
+    <div className="lc-stats muted small">
+      <b>{stats.food.met}</b>/{stats.food.days}, {count(stats.food.kcal)} kcal, {stats.food.protein} g protein
     </div>
   </ModuleCard>
 
@@ -208,13 +223,13 @@ export default function StatsLife() {
       ? <><div className="life-grid">{perfectCard}{waterCard}{stepsCard}{sleepCard}{foodCard}</div>{levelsCard}{habitsCard}</>
       : <>{perfectCard}{waterCard}{stepsCard}{sleepCard}{foodCard}{levelsCard}{habitsCard}</>}
 
-    <div className="card" style={{ marginBottom: 12 }}>
+    <div className="card lc">
       <h2 style={{ margin: '0 0 4px' }}>What goes together</h2>
       <div className="muted small">Plain counts from your own log, over the last 180 days whatever stretch is picked above, and only when both sides hold fourteen days or more. A rest day is any day without a session, including the ones before a module was switched on. A pattern in one person is not a reason.</div>
       {compares.length ? <div className="sect-b" style={{ marginTop: 8 }}>
         {compares.map(i => <div key={i.id} className="insight">
-          <div style={{ fontWeight: 500 }}>{i.title}</div>
-          <div className="muted small" style={{ marginTop: 2 }}>{i.detail}</div>
+          <div className="insight-t">{i.title}</div>
+          <div className="muted small insight-d">{i.detail}</div>
         </div>)}
       </div> : <div className="muted small" style={{ marginTop: 8 }}>
         Nothing has two sides yet. Keep logging, and the comparisons appear on their own.

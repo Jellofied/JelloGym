@@ -105,11 +105,12 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
       for (const tk of ticks) tk.txt += " '" + String(new Date(tk.t).getFullYear()).slice(2)
     }
     const every = Math.max(1, Math.ceil(ticks.length / 7))
+    // The dates keep their labels but lose their vertical lines: with the horizontal grid the
+    // labels alone carry the time scale, and the hover crosshair draws the line it is needed for.
     ticks.forEach((tk, i) => {
       if (i % every) return
       const x = X(tk.t)
       gridlines.push(<g key={'x' + i}>
-        <line x1={x} y1={P.t} x2={x} y2={H - P.b} stroke="var(--sep-op)" strokeWidth="1" />
         <text x={x} y={H - 7} textAnchor={tk.anchor || 'middle'} fontSize="9.5" fill="var(--label-2)">{tk.txt}</text>
       </g>)
     })
@@ -123,6 +124,17 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
   const showYear = new Set(hoverDates.map(iso => new Date(iso + 'T12:00:00').getFullYear())).size > 1
   const hoverPts = hoverSource.map((p, i) => ({ x: X(p.t), y: Y(p.y), t: p.t, iso: hoverDates[i], v: p.y, note: p.note }))
   const marked = points.some(p => p.m != null)
+  // Numbers first: the last point's value sits on the chart over its dot, so today's reading
+  // needs no hover. Dropped under the dot when it would leave the plot at the top, and lifted
+  // clear of the goal line's own label when the two would land on the same spot. The multi-line
+  // per-set chart skips it: one figure there would name a single set number's line.
+  const lastLabel = axes && !multi
+    ? fmtNum(last.y) + (unit ? ' ' + unit : '')
+    : null
+  const atDot = Y(last.y)
+  const lastLabelY = atDot < P.t + 14 ? atDot + 15
+    : goal != null && isFinite(goal) && Math.abs(Y(goal) - atDot) < 11 ? Math.max(P.t + 10, Y(goal) - 13)
+    : atDot - 6
 
   const onMove = e => {
     const c = e.touches ? e.touches[0] : e
@@ -167,6 +179,7 @@ export default function LineChart({ points, h = 150, unit = '', color = 'var(--a
             <circle key={'m' + i} cx={X(p.t)} cy={Y(p.y)} r={2.4 + p.m * 3} fill={color} opacity={0.3 + p.m * 0.7} />))}
           <circle cx={X(last.t)} cy={Y(last.y)} r="4" fill={color} />
         </>}
+        {lastLabel && <text x={W - P.r} y={lastLabelY} textAnchor="end" fontSize="10" fontWeight="600" fill="var(--label)" style={{ paintOrder: 'stroke' }} stroke="var(--bg)" strokeWidth="3">{lastLabel}</text>}
         {hover && <g>
           <line className="cvl" x1={hover.x} y1={P.t} x2={hover.x} y2={H - P.b} stroke="var(--label-3)" strokeWidth="1" strokeDasharray="3 3" />
           {multi

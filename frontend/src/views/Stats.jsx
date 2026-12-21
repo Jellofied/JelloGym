@@ -45,6 +45,7 @@ import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
 import { exView, exUnitOf, shownWeight } from '../lib/ex-unit.js'
 import { isOn } from '../lib/modules.js'
+import { weekOverview } from '../lib/week-overview.js'
 import StatsViews from '../components/StatsViews.jsx'
 
 // Set 1 to 5 on the per-set chart — system colours, so each line keeps its hue in dark mode.
@@ -490,6 +491,34 @@ export function ExerciseTimeCard({ S }) {
   </div>
 }
 
+// The week Stats leads with (stats revamp): this week against last, as four numbers a reader
+// can act on. Calendar weeks on the profile's week start (lib/week-overview.js), so a week that
+// has only begun reads honestly low against the full one before it. The deltas carry no green
+// or red: more volume is not of itself better, the sign is the story. Hidden while neither week
+// has a session, so an old profile does not open on a row of zeros.
+function WeekCard({ S }) {
+  const { cur, prev } = useMemo(() => weekOverview(S), [S])
+  if (!cur.n && !prev.n) return null
+  const signed = d => (d > 0 ? '+' : d < 0 ? '-' : '') + fmtNum(Math.abs(d))
+  const delta = d => (d ? t('{0} vs last week', signed(d)) : null)
+  const cells = [
+    { label: t('Workouts'), v: fmtNum(cur.n), d: delta(cur.n - prev.n) },
+    { label: t('Sets'), v: fmtNum(cur.sets), d: delta(cur.sets - prev.sets) },
+    { label: t('Volume'), v: fmtVol(Math.round(cur.vol), S.unit), d: delta(Math.round(cur.vol) - Math.round(prev.vol)) },
+    { label: t('PRs'), v: cur.prs ? fmtNum(cur.prs) : '–', d: delta(cur.prs - prev.prs) },
+  ]
+  return <div className="card wk-cmp" data-week-overview aria-label={t('This week')}>
+    <h2>{t('This week')}</h2>
+    <div className="wk-cells">
+      {cells.map(c => <div key={c.label} className="wk-cell">
+        <div className="l">{c.label}</div>
+        <div className="v">{c.v}</div>
+        {c.d && <div className="d">{c.d}</div>}
+      </div>)}
+    </div>
+  </div>
+}
+
 // The sticky index over Stats (redesign 1.4.5, P5): Overview, Body, Lifts and, when there is any,
 // Effort. A tap scrolls to that part and puts it in the address (#/stats?section=lifts, so the
 // part can be linked and comes back on reload); scrolling moves the highlight along. The address
@@ -888,6 +917,9 @@ export default function Stats() {
     <StatsIndex sections={sections} />
 
     <section className="stats-sect" id="stats-overview" data-stats-sect="overview" aria-label={t('Overview')}>
+    {/* The week first: the four numbers this page exists to answer, each against the week
+        before. The lifetime tiles follow, then the streak and the challenges. */}
+    <WeekCard S={S} />
     {/* The headline numbers as one divided card: three across, the lifetime total under them at
         full width (a few hundred sessions make a long number). The week streak is not a tile any
         more: it is the card right below, once. */}
