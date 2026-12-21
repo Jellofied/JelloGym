@@ -1,5 +1,5 @@
-﻿/* Nothing-style Home: charcoal ground, white type, one red accent, hairline rules.
-   The NDot / NType82 / Geist faces live in index.css (app-wide). */
+﻿/* Nothing-style Home: charcoal ground, white type, one accent (the account's own, red by
+   default), hairline rules. The NDot / NType82 / Geist faces live in index.css (app-wide). */
 
 .home-nothing{
   --n-display:'NDot 57','NType82','Geist',sans-serif;
@@ -27,12 +27,8 @@
   --sep:rgba(255,255,255,.11);
   --sep-op:rgba(255,255,255,.07);
 
-  --acc:#c8102e;
-  --acc-2:#a40d26;
-  --acc-ink:#c8102e;
-  --on-acc:#ffffff;
-  --acc-soft:color-mix(in srgb,var(--acc) 16%,transparent);
-  --acc-line:color-mix(in srgb,var(--acc) 40%,transparent);
+  /* The accent tokens (--acc, --acc-2, --acc-ink, --on-acc and the soft tints) are not restated
+     here: they follow the profile's chosen accent from the root, red unless it picked one. */
   --green:#dcd7d2;
   --green-ink:#c8102e;
   --orange:#c8102e;
@@ -62,10 +58,6 @@ body:has(.home-nothing){
   --label-dim:#8b8e8e;
   --sep:rgba(255,255,255,.11);
   --sep-op:rgba(255,255,255,.07);
-  --acc:#c8102e;
-  --acc-2:#a40d26;
-  --acc-ink:#c8102e;
-  --on-acc:#ffffff;
   --green:#dcd7d2;
   --orange:#c8102e;
   --red:#c8102e;
@@ -120,7 +112,7 @@ body:has(.home-nothing){
 .home-nothing .wday .dot.noted{background:var(--green)}
 .home-nothing .wday.today .num{
   width:30px;height:30px;margin:3px auto;border-radius:50%;
-  background:var(--acc);color:#fff;font-weight:700;
+  background:var(--acc);color:var(--on-acc);font-weight:700;
 }
 .home-nothing .wday:active{background:var(--surface-2)}
 
@@ -169,21 +161,23 @@ body:has(.home-nothing){
   border-radius:999px;padding:4px 9px;
   background:transparent;border:1px solid var(--n-line-2);color:var(--label-2);
 }
-.home-nothing .tag.acc{background:var(--red);border-color:var(--red);color:#fff}
+.home-nothing .tag.acc{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 
 .home-nothing .chip{
   font-family:var(--n-body);font-size:10.5px;font-weight:500;letter-spacing:.02em;
   border-radius:999px;
   background:transparent;border:1px solid var(--n-line-2);color:var(--label-2);
 }
-.home-nothing .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.home-nothing .chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 
 .home-nothing .btn{
   border-radius:999px;background:#2b2d30;border:1px solid #3a3d40;color:#ffffff;
   font-weight:600;letter-spacing:.02em;
 }
-.home-nothing .btn.primary,.home-nothing .btn.tinted,.home-nothing .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
-.home-nothing .btn.primary:active,.home-nothing .btn.tinted:active,.home-nothing .btn.danger:active{background:#a40d26;border-color:#a40d26}
+.home-nothing .btn.primary,.home-nothing .btn.tinted{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.home-nothing .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.home-nothing .btn.primary:active,.home-nothing .btn.tinted:active{background:var(--acc-2);border-color:var(--acc-2)}
+.home-nothing .btn.danger:active{background:#a40d26;border-color:#a40d26}
 .home-nothing .btn.primary:disabled,.home-nothing .btn.tinted:disabled,.home-nothing .btn.danger:disabled{
   opacity:1;background:var(--surface-2);border-color:var(--surface-2);color:var(--label-3);pointer-events:none;
 }
@@ -194,10 +188,6 @@ body:has(.home-nothing){
 .home-nothing .btn.plain.dim{color:var(--label-3)}
 
 .home-nothing .empty{color:var(--label-3)}
-
-@supports not (color: color-mix(in srgb, red 50%, blue)){
-  .home-nothing{--acc-soft:rgba(200,16,46,.16);--acc-line:rgba(200,16,46,.4)}
-}
 
 /* ---- Habits card (slice 2a, components/HabitsCard.jsx) ---- */
 .habits-row{align-items:center}

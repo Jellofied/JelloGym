@@ -54,11 +54,13 @@
   --on-acc:#ffffff;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
-  /* The accent as text, an icon or a focus ring: the accent itself in the dark theme. In the light
+  /* The accent as text, an icon or a focus ring: the accent itself in the dark theme, so each
+     preset's --acc below feeds it, and a colour of the user's own gets its ink inline from
+     lib/accent.js (inkIn). In the light
      theme the presets' fills (#34c759 green, #ff9500 orange, #ffcc00 yellow) are 2:1 on the page,
      so every accent-coloured word (Add set, Next, the progression line, links) takes a darker
      shade of the same hue that reaches 4.5:1 (design review 1.4.5). Fills keep --acc. */
-  --acc-ink: #c8102e;
+  --acc-ink: var(--acc);
 
   /* Nothing hairlines and faces (the Home page's system, shared app-wide) */
   --n-line:#2f2d31;
@@ -165,7 +167,7 @@
 :root[data-accent="red"]   { --acc:var(--red);    --acc-2:#a40d26; --on-acc:#fff }
 :root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
 :root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000; --knob-ring:rgba(0,0,0,.28) }
-/* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f2f2f7) and white. A
+/* --acc-ink in the light theme, per preset: 4.5:1 or better on both --bg (#f4f4f4) and white. A
    colour of the user's own gets its --acc-ink inline from lib/accent.js (inkIn), to the same 4.5:1
    in both themes (redesign 1.4.5, P12). */
 :root[data-theme="light"][data-accent="lime"]  { --acc-ink:#1a7f37 }
@@ -287,28 +289,22 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 .progress-ring-face{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .progress-ring-caption{font-weight:700;letter-spacing:-.03em}
 .progress-ring-face small{font-size:var(--fs-caption2);color:var(--label-2)}
-/* the Actions hub (components/QuickSheet.jsx): the Nothing grid — square cards with the icon
-   top-left and the name plus today's number at the bottom, and a wide pill for the day note */
-.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+/* the Actions hub (components/QuickSheet.jsx): the Nothing grid — cards with the icon top-left
+   and the name plus today's number at the bottom. Fixed card heights, not aspect-ratio squares:
+   the sheet is 640px wide on desktop, so a square card came out ~300px tall with 17px text lost
+   inside it. ~112px reads right on a 360px phone, the desktop block caps it a little taller. */
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .quick-card{
   display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;
-  aspect-ratio:1;padding:16px;background:var(--surface);border-radius:20px;text-align:start;
+  min-height:112px;padding:14px;background:var(--surface);border-radius:20px;text-align:start;
   transition:transform var(--fast) var(--ease);
 }
 .quick-card:active{transform:scale(var(--press-scale-card))}
+.quick-card .icn{font-size:30px}
 .quick-card .qc-txt{display:flex;flex-direction:column;min-width:0;max-width:100%}
 .quick-card .qc-title{font-size:var(--fs-body);font-weight:500;color:var(--acc-ink)}
 .quick-card .qc-sub{font-size:var(--fs-footnote);color:var(--label-2);margin-top:2px;
   max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quick-note-lbl{margin-top:18px}
-.quick-pill{
-  display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:8px;padding:10px 16px;
-  background:var(--surface);border-radius:var(--r-card);text-align:start;font-size:var(--fs-body);
-  transition:transform var(--fast) var(--ease);
-}
-.quick-pill:active{transform:scale(var(--press-scale-card))}
-.quick-pill .qp-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.quick-pill .qp-chev{flex:none;display:flex;color:var(--label-3)}
 
 /* The shared lazy-route fallback (components/RouteLoading.jsx): page-sized so the view arriving
    is not a jump from nothing, but no card of its own. The compact form is a small pill over the
@@ -488,7 +484,7 @@ button.conn:active{filter:brightness(1.12)}
 .iconbtn,.chip,.seg button,.helpbtn{position:relative}
 .iconbtn::before,.chip::before,.seg button::before,.helpbtn::before{content:'';position:absolute;inset:-6px}
 .seg button::before{inset:-6px 0}
-.iconbtn.on-ss{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-ink)}
 .iconbtn:disabled{opacity:.32}
 
 h4.sec{
@@ -660,17 +656,18 @@ h4.sec{
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
   padding:14px 18px;border-radius:var(--r);font-size:var(--fs-body);font-weight:600;
-  letter-spacing:-.012em;background:#2b2d30;color:#ffffff;
+  letter-spacing:-.012em;background:var(--surface-3);color:var(--label);
   transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
 }
 .btn .icn{font-size:19px}
 .btn:active{transform:scale(var(--press-scale))}
-/* Primary buttons are brand red in every theme and every accent, and no button is ever orange. */
-.btn.primary{background:var(--red);color:#ffffff}
-.btn.primary:active{background:#a40d26}
-.btn.tinted{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+/* Filled and tinted buttons follow the account's accent (red unless the profile picked one); a
+   danger button keeps red whatever the accent is. */
+.btn.primary{background:var(--acc);color:var(--on-acc)}
+.btn.primary:active{background:var(--acc-2)}
+.btn.tinted{background:var(--acc-soft);color:var(--acc-ink)}
 .btn.danger{background:rgba(255,69,58,0.15);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost{background:none;color:var(--red);font-weight:400}
+.btn.ghost{background:none;color:var(--acc-ink);font-weight:400}
 .btn.plain{background:none;color:var(--label-2);font-weight:400}
 /* a ghost or plain button is a control: it scales like the others, no fill flash (P13) */
 /* The quiet text button: Cancel and Done under a sheet's main button, "Lost access?" and "Continue
@@ -739,11 +736,11 @@ h4.sec{
    tinted play glyph onto a tinted disc. Both states restate their own colour.
    The disc is red in either theme, so its glyph is white. */
 #tabbar button.start .cir{color:var(--on-acc)}
-#tabbar button.start.rec .cir{background:var(--red);color:#fff;box-shadow:0 6px 18px -4px var(--red);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--red) 55%,transparent)}
-#tabbar button.start.rec span{color:var(--red)}
+#tabbar button.start.rec .cir{background:var(--acc);color:var(--on-acc);box-shadow:0 6px 18px -4px var(--acc);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--acc) 55%,transparent)}
+#tabbar button.start.rec span{color:var(--acc-ink)}
 #tabbar button.start.rec .cir::after{
   content:'';position:absolute;inset:0;border-radius:50%;
-  border:2px solid var(--red);animation:ping 1.9s var(--ease) infinite;
+  border:2px solid var(--acc);animation:ping 1.9s var(--ease) infinite;
 }
 @keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.45);opacity:0}}
 
@@ -821,7 +818,7 @@ h4.sec{
 .re-rail .re-down::before{inset:0 -2px -10px}
 .re-rail .re-link::before{inset:-2px}
 .re-rail span.re-link{display:block}
-.re-rail .iconbtn.on-ss{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.re-rail .iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-ink)}
 /* the routine's actions (P4): a grouped list, then Delete apart, red, saying what it removes */
 .re-acts{margin-top:14px}
 .re-acts+.re-acts{margin-top:22px}
@@ -887,7 +884,7 @@ h4.sec{
   color:var(--label-2);border-radius:6px;padding:3px 7px;font-size:var(--fs-caption);
   font-weight:500;text-transform:capitalize;
 }
-.tag.acc{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.tag.acc{background:var(--acc-soft);color:var(--acc-ink)}
 /* Left / Right on a per-side row: one width for both (#322). The two hidden words share the
    visible one's grid cell, so the pill is as wide as the longer word. */
 .tag.sidepill{display:inline-grid;justify-items:center;flex:none}
@@ -900,7 +897,7 @@ h4.sec{
 .fav-btn{margin-top:-4px;flex:none}
 /* One long word (a German custom name) wraps instead of pushing the star off the screen. */
 .exdetail-name{min-width:0;overflow-wrap:anywhere}
-.fav-btn.on{color:var(--red)}
+.fav-btn.on{color:var(--acc-ink)}
 /* Exercise cards (S.exerciseView 'cards', ExerciseViewToggle): the Library, the picker and the
    muscle explorer as a grid of pictures with the name underneath — two across on a phone, more
    as the page or sheet widens. The id-prefixed selectors outrank the desktop rules further down
@@ -927,7 +924,7 @@ h4.sec{
 .search-row>.search{flex:1;min-width:0}
 .search-row>.ex-view-btn{width:46px;height:auto;border-radius:10px;background:var(--surface-2);font-size:var(--fs-title3)}
 :root[data-theme="light"] .search-row>.ex-view-btn{background:rgba(118,118,128,.12)}
-.search-row>.ex-view-btn.on,:root[data-theme="light"] .search-row>.ex-view-btn.on{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.search-row>.ex-view-btn.on,:root[data-theme="light"] .search-row>.ex-view-btn.on{background:var(--acc-soft);color:var(--acc-ink)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -955,7 +952,7 @@ h4.sec{
   letter-spacing:-.006em;transition:background var(--fast),color var(--fast),transform var(--fast) var(--ease);
 }
 .chip:active{transform:scale(var(--press-scale))}
-.chip.on{background:var(--red);color:#ffffff;font-weight:500}
+.chip.on{background:var(--acc);color:var(--on-acc);font-weight:500}
 .chip.on .dim{color:color-mix(in srgb,var(--on-acc) 62%,transparent)}
 @supports not (color: color-mix(in srgb, red 50%, blue)){.chip.on .dim{color:var(--on-acc)}}
 /* A chip with an icon in front (the day note's Sick / Travelling / …): the icon is a block, so
@@ -1249,9 +1246,13 @@ body.chips-dragging *{cursor:inherit}
 .stats-views{margin-bottom:10px}
 .stats-views button{min-height:34px;font-size:var(--fs-subhead)}
 /* One insight in /stats/life's "What goes together": the pattern's name, then the counts under it.
-   The hairline is the list's own, not a card inside a card. */
-.insight{padding:8px 0;border-top:var(--hair) solid var(--sep)}
+   The hairline is the list's own, not a card inside a card, and the accent dot says "this is a
+   pattern" without a second colour. */
+.insight{position:relative;padding-block:8px;padding-inline-start:14px;border-top:var(--hair) solid var(--sep)}
 .insight:first-child{border-top:0}
+.insight::before{content:"";position:absolute;inset-inline-start:0;top:14px;width:6px;height:6px;border-radius:50%;background:var(--acc);opacity:.7}
+.insight-t{font-weight:500;line-height:var(--lh-small)}
+.insight-d{margin-top:2px}
 /* A jump to a part, and a control reached by Tab, stop clear of the sticky index. One root
    padding does both; a scroll-margin on the parts as well would add up to twice the gap. */
 :root:has(.stats-index){scroll-padding-top:calc(var(--sat) + var(--conn) + 62px)}
@@ -2166,6 +2167,9 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
   max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;
   pointer-events:none;box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 6px 18px -4px rgba(0,0,0,.4);
 }
+/* An empty chart holds its ground: the card around it does not collapse and the page does not
+   jump when the first points arrive (LineChart's "No data yet"). */
+.chart .empty{min-height:132px;display:flex;align-items:center;justify-content:center;text-align:center}
 
 /* --- activity heatmap --- */
 .hm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
@@ -2200,6 +2204,8 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .msq .hm-c{width:100%;height:auto;aspect-ratio:1;border-radius:7px}
 .msq-dates .hm-c{display:flex;align-items:flex-start;justify-content:flex-start;padding:8px}
 .msq-date{font-size:var(--fs-caption2);line-height:1;color:var(--label-2);font-variant-numeric:tabular-nums}
+/* The weekday initials over the month grid, the profile's week start first. */
+.msq-wd{font-size:var(--fs-caption2);line-height:1.2;color:var(--label-3);text-align:center;font-weight:500}
 .msq-dates .hm-c.l3 .msq-date,.msq-dates .hm-c.l4 .msq-date{color:#fff}
 /* The Month view pairs the small cards two to a row; the grid's own gap replaces the cards'
    bottom margin, the squares give up their cap to fill the half-width card, and every card
@@ -2212,6 +2218,19 @@ body.no-tabbar #timer.countin{box-shadow:inset 0 var(--hair) 0 var(--acc),0 -10p
 .lg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:40px}
 .life-grid .lg-span{grid-column:1/-1}
 .life-grid .lg-head .muted{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* The one card treatment of the Life half (ModuleCard and the perfect-day and insight cards):
+   a card whose own bottom margin is the card gap, 0 inside the Month grid, the head title never
+   clipped, and the count line under a chart with the met days in ink so the eye lands there. */
+.lc{margin-bottom:12px}
+.life-grid .lc{margin-bottom:0}
+.lc h2{margin:0}
+.lc-title{min-width:0}
+.lc-stats{margin-top:6px;font-variant-numeric:tabular-nums}
+.lc-stats b{font-weight:600;color:var(--label)}
+/* The perfect-day key: left under the grid, not parked right like the ramp legends, and with
+   the reads named in words. */
+.pd-legend{justify-content:flex-start;gap:5px;margin-top:8px}
+.pd-legend .hm-c{width:9px;height:9px}
 
 /* "Share as image" (#453): the card as it will be sent, at the sheet's width. The placeholder
    holds a portrait card's shape so nothing below it jumps when the picture lands. */
@@ -2861,6 +2880,10 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   }
   #tabbar button.start{margin-top:-26px}
   .sheet{left:50%;right:auto;margin-left:-320px;width:640px;border-radius:var(--r-xl) var(--r-xl) 0 0}
+  /* the hub cards: the 640px sheet makes each track ~300px wide, so a square card came out
+     ~300px tall. A shorter tile reads right; the icon steps up to fill the extra width. */
+  .quick-card{min-height:132px}
+  .quick-card .icn{font-size:34px}
   .center{width:340px}
   .center.wide{width:440px}
   #timer{left:50%;right:auto;margin-left:-260px;width:520px;bottom:112px}
@@ -3364,6 +3387,18 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .kpis .tile.wide{grid-column:1 / -1;border-inline-start:0;border-top:var(--hair) solid var(--sep)}
 .kpis .tile .l{font-size:var(--fs-footnote);line-height:var(--lh-small);color:var(--label-2);overflow-wrap:break-word}
 .kpis .tile .v{font-size:var(--fs-title2);margin-top:2px;overflow-wrap:anywhere}
+/* The week Stats leads with (views/Stats.jsx WeekCard): this week against last, two cells to a
+   row so a volume number never has to shrink to fit. The deltas carry no colour: more volume is
+   not of itself better, the sign is the story. */
+.wk-cmp{margin-bottom:12px}
+.wk-cmp h2{margin:0}
+.wk-cells{display:grid;grid-template-columns:1fr 1fr;margin-top:6px}
+.wk-cell{padding:10px 14px;min-width:0}
+.wk-cell:nth-child(2n){border-inline-start:var(--hair) solid var(--sep)}
+.wk-cell:nth-child(n+3){border-top:var(--hair) solid var(--sep)}
+.wk-cell .l{font-size:var(--fs-footnote);line-height:var(--lh-small);color:var(--label-2);overflow-wrap:break-word}
+.wk-cell .v{font-size:var(--fs-title2);font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wk-cell .d{font-size:var(--fs-footnote);line-height:var(--lh-small);color:var(--label-2);margin-top:3px;font-variant-numeric:tabular-nums}
 /* A card folded to one line (Challenges on Stats): the whole line is the button, 44px or more. */
 .card-fold{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:-4px 0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .card-fold-t{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -3406,10 +3441,12 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 }
 
 /* ================================================== Nothing theme (Home reference) ==================
-   One visual system, taken from the Home page: pure-black ground, charcoal cards, one red
-   accent (#C8102E), hairline rules, pill controls, NDot for display figures, NType82 for
-   titles and Geist for everything else. These rules sit last in the sheet and restyle the
-   shared primitives every screen is built from. */
+   One visual system, taken from the Home page: pure-black ground, charcoal cards, one accent
+   (the account's own, red unless a profile picked another), hairline rules, pill controls,
+   NDot for display figures, NType82 for titles and Geist for everything else. These rules sit
+   last in the sheet and restyle the shared primitives every screen is built from; the accent
+   comes from the tokens (var(--acc), --acc-2, --acc-ink, --on-acc), so the Look settings and
+   the seasonal themes recolour them with everything else. */
 
 /* ---- type ---- */
 /* NType82 Regular: sentence case, +1% tracking, 115% leading at this size (15-30pt band). */
@@ -3431,34 +3468,36 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .card{padding:var(--pad-card);margin-bottom:14px}
 .item{border-radius:var(--r-card)}
 
-/* ---- buttons: one pill, grey secondary, brand-red for every filled action ---- */
+/* ---- buttons: one pill, grey secondary, the accent for every filled action ---- */
 .btn{
-  border-radius:999px;background:#2b2d30;border:1px solid #3a3d40;color:#ffffff;
+  border-radius:999px;background:var(--surface-3);border:1px solid var(--n-line-2);color:var(--label);
   font-weight:600;letter-spacing:.02em;
 }
 .btn.sm,.btn.xs{border-radius:999px}
-.btn.primary,.btn.tinted,.btn.danger{background:var(--red);border-color:var(--red);color:#ffffff}
-.btn.primary:active,.btn.tinted:active,.btn.danger:active{background:#a40d26;border-color:#a40d26}
+.btn.primary,.btn.tinted{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:active,.btn.tinted:active{background:var(--acc-2);border-color:var(--acc-2)}
+.btn.danger:active{background:#a40d26;border-color:#a40d26}
 .btn.primary:disabled,.btn.tinted:disabled,.btn.danger:disabled{
   opacity:1;background:var(--surface-2);border-color:var(--surface-2);color:var(--label-3);
 }
-.btn.ghost{background:none;border-color:transparent;color:var(--red);font-weight:500}
+.btn.ghost{background:none;border-color:transparent;color:var(--acc-ink);font-weight:500}
 .btn.plain{background:none;border-color:transparent;color:var(--label-2)}
 .iconbtn{background:none;color:var(--label-2)}
-.iconbtn.on-ss{background:rgba(200,16,46,.12);color:var(--red)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-ink)}
 
 /* ---- chips, tags, segmented controls ---- */
 .chip{
   background:transparent;border:1px solid var(--n-line-2);color:var(--label-2);
   font-weight:500;letter-spacing:.02em;
 }
-.chip.on{background:var(--red);border-color:var(--red);color:#ffffff}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .lib-filters .chip.on{background:var(--surface-3);border-color:var(--n-line-2);color:var(--label)}
 .tag{
   border-radius:999px;background:transparent;border:1px solid var(--n-line-2);
   color:var(--label-2);padding:3px 9px;font-weight:500;letter-spacing:.02em;
 }
-.tag.acc{background:var(--red);border-color:var(--red);color:#ffffff}
+.tag.acc{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .seg{background:var(--surface-2);border:1px solid var(--n-line-2);border-radius:999px}
 .seg-sel{background:var(--surface-3);border-radius:999px;box-shadow:none}
 .seg button{border-radius:999px}
@@ -3474,12 +3513,12 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .search .input,.searchf .field{border-radius:999px}
 .field:focus,.input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 
-/* ---- tab bar: brand-red selection and Start disc on every screen ---- */
+/* ---- tab bar: accent selection and Start disc on every screen ---- */
 #tabbar{border-top:1px solid var(--n-line)}
-#tabbar button.on{color:#c8102e}
+#tabbar button.on{color:var(--acc-ink)}
 #tabbar button.start{margin-top:-32px}
-#tabbar button.start>span:not(.cir){color:#c8102e}
-#tabbar button.start .cir,#tabbar button.start.rec .cir{background:#c8102e;color:#ffffff;box-shadow:none}
+#tabbar button.start>span:not(.cir){color:var(--acc-ink)}
+#tabbar button.start .cir,#tabbar button.start.rec .cir{background:var(--acc);color:var(--on-acc);box-shadow:none}
 
 /* ---- row icons: the Home tile everywhere, including legacy inline tints ---- */
 .lrow-i{

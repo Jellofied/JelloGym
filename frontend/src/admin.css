@@ -148,7 +148,7 @@
   background:var(--surface-2);border:1.5px solid transparent;color:var(--label);
   font-weight:500;text-transform:none
 }
-.adm-chips .chip.on{background:rgba(200,16,46,0.16);background:color-mix(in srgb,var(--red) 16%,transparent);border-color:var(--red);color:var(--red);font-weight:600}
+.adm-chips .chip.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
 .adm-chips .chip:active{transform:scale(.97)}
 
 /* a finished step's summary reads as a receipt, not a control */
