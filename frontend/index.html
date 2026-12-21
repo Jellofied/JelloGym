@@ -77,46 +77,42 @@
 </head>
 <body>
 <!-- The boot screen: painted with the HTML, before any script runs, so the gap between the
-     native splash and the first real screen is the logo loading its plates instead of a black
-     page. Same dark (#000000) as the CSS --bg, and the default accent's red. lib/boot.js takes
-     it away the moment the app can draw, so it never adds a wait. -->
+     native splash and the first real screen is the mark drawing itself instead of a black
+     page. Same dark (#000000) as the CSS --bg, and the default accent's red. The geometry is
+     the mark of resources/icons/default.svg, hand-copied here (scripts/app-icon-default.mjs
+     draws the icons and splash screens from it). lib/boot.js takes the boot screen away the
+     moment the app can draw, so it never adds a wait. -->
 <style>
   #boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000000;transition:opacity .22s ease-out}
   #boot.out{opacity:0;pointer-events:none}
   #boot svg{width:112px;height:auto;overflow:visible}
-  #boot rect,#boot ellipse{transform-box:fill-box;transform-origin:center}
-  #boot .bar{animation:boot-bar .32s cubic-bezier(.3,.7,.4,1) both}
-  #boot .pl{animation:boot-plate .28s cubic-bezier(.3,.7,.4,1.3) both}
-  #boot .pr{animation:boot-plate-r .28s cubic-bezier(.3,.7,.4,1.3) both}
-  #boot .in{animation-delay:.22s}
-  #boot .outer{animation-delay:.36s}
-  #boot .db{animation:boot-rep 1.25s ease-in-out .75s infinite}
-  #boot ellipse{fill:#c8102e;opacity:.12;animation:boot-shadow 1.25s ease-in-out .75s infinite}
-  @keyframes boot-bar{from{transform:scaleX(0)}}
+  #boot rect,#boot polyline,#boot g{transform-box:fill-box;transform-origin:center}
+  #boot .bar{stroke-dasharray:100;animation:boot-draw .32s cubic-bezier(.3,.7,.4,1) .22s both}
+  #boot .pl{animation:boot-plate .28s cubic-bezier(.3,.7,.4,1.3) .22s both}
+  #boot .pr{animation:boot-plate-r .28s cubic-bezier(.3,.7,.4,1.3) .22s both}
+  #boot .db{animation:boot-in .3s ease-out backwards,boot-beat 1.25s ease-in-out .75s infinite}
+  @keyframes boot-in{from{opacity:0;transform:scale(.86)}}
+  @keyframes boot-draw{from{stroke-dashoffset:100}}
   @keyframes boot-plate{from{transform:translateX(-40px);opacity:0}}
   @keyframes boot-plate-r{from{transform:translateX(40px);opacity:0}}
-  @keyframes boot-rep{50%{transform:translateY(-26px)}}
-  @keyframes boot-shadow{50%{transform:scaleX(.72);opacity:.05}}
+  @keyframes boot-beat{0%,55%,100%{transform:scale(1)}28%{transform:scale(1.07)}}
   #boot.fail{place-items:center;padding:24px}
   #boot.fail div{max-width:340px;font:15px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#e6e8ec;text-align:center}
   #boot.fail .h{font-size:19px;font-weight:600;margin:0 0 8px}
   #boot.fail code{display:block;margin:14px 0 18px;padding:10px;border-radius:10px;background:#1a1d24;color:#a9b0bc;font-size:12px;text-align:left;word-break:break-word;-webkit-user-select:text;user-select:text}
   #boot.fail button{font:inherit;font-weight:600;color:#ffffff;background:#c8102e;border:0;border-radius:12px;min-height:44px;padding:0 28px}
   @media (prefers-reduced-motion:reduce){
-    #boot .bar,#boot .pl,#boot .pr,#boot ellipse{animation:none}
+    #boot .bar,#boot .pl,#boot .pr{animation:none}
     #boot .db{animation:boot-breathe 1.6s ease-in-out infinite}
     @keyframes boot-breathe{50%{opacity:.55}}
   }
 </style>
 <div id="boot" aria-hidden="true">
-  <svg viewBox="80 140 352 250">
-    <ellipse cx="256" cy="372" rx="150" ry="9"/>
+  <svg viewBox="78 141 356 230">
     <g class="db" fill="#c8102e">
-      <rect class="bar" x="80" y="242" width="352" height="28"/>
-      <rect class="pl in" x="131" y="169" width="47" height="174"/>
-      <rect class="pr in" x="334" y="169" width="47" height="174"/>
-      <rect class="pl outer" x="80" y="199" width="36" height="114"/>
-      <rect class="pr outer" x="396" y="199" width="36" height="114"/>
+      <rect class="pl" x="98" y="161" width="84" height="190"/>
+      <rect class="pr" x="330" y="161" width="84" height="190"/>
+      <polyline class="bar" pathLength="100" points="182,256 214,256 240,188 274,330 298,256 330,256" fill="none" stroke="#c8102e" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
   </svg>
 </div>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <!-- JelloGym's mark: two plates joined by a pulse, white ink on the brand red. One source for
+       the default app icon, the boot screen (hand-copied into index.html, red on black there)
+       and the splash screens (recoulored red on black by scripts/app-icon-default.mjs). Shapes
+       stay inside the renderer's subset: rect, polyline, round caps and joins. -->
+  <rect width="512" height="512" fill="#c8102e"/>
+  <g fill="#ffffff">
+    <rect x="98" y="161" width="84" height="190"/>
+    <rect x="330" y="161" width="84" height="190"/>
+    <polyline points="182,256 214,256 240,188 274,330 298,256 330,256" fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

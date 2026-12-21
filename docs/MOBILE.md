@@ -673,26 +673,33 @@ it after every web-code change before building natively.
 
 ## App icons & splash screens
 
-`frontend/resources/icon.svg` is the 1024×1024 source (the app's dumbbell glyph on the
-app background). Generate all platform assets from it on a machine with the tooling:
+The default app icon, the PWA icons and every splash screen are drawn by a script, with no
+dependencies:
 
 ```sh
 cd frontend
-npx @capacitor/assets@3.0.5 generate --iconBackgroundColor '#0c0e12' --splashBackgroundColor '#0c0e12'
+node scripts/app-icon-default.mjs        # write everything
+node scripts/app-icon-default.mjs --check
 ```
 
-The generator is not a dependency of the app (it pulls in an old Capacitor CLI and sharp),
-so `npx` fetches it for that one run.
+`resources/icons/default.svg` is the source: the mark, two plates joined by a pulse, white ink on
+the brand red. The script rasterises it with the same renderer as the alternate icons below and
+writes, always under the filenames the manifests and XMLs already point at: `public/icon-180.png`
+and `icon-512.png`, the Android launcher, round, adaptive foreground and background per density,
+the iOS `AppIcon.appiconset` 1024 px (opaque), all 26 Android splash PNGs and the 9 iOS splash
+files (2732 px, the same picture day and night, black everywhere). The boot screen in
+`index.html` hand-copies the same geometry, the mark in red on black; the splash screens are red
+on black too. `scripts/app-icon-default.test.mjs` pins the sizes, the colours and that hand copy.
 
-(If the generator won't take the SVG directly, export it to `resources/icon.png` at
-1024×1024 first; any image tool can do it.)
+`resources/icon.svg` is still the glyph the alternate icons are drawn from, not the default icon.
 
-The alternate icons people can pick in Settings → Look & Home → App icon are not made by that
-generator. `node scripts/app-icons.mjs` draws them from the list in
+The alternate icons people can pick in Settings → Look & Home → App icon are drawn by
+`node scripts/app-icons.mjs` from the list in
 `src/lib/app-icon-variants.js` and the glyph in `resources/icon.svg`, with no dependencies: the
 SVG per icon in `resources/icons/`, an `AppIcon-<Name>` set (1024 px, opaque) per icon in the iOS
 asset catalog, the Android launcher, round and adaptive layers per density, and the previews in
-`public/app-icons/`. An icon with `art` (Halloween) is a hand-made SVG in `resources/icons/`
+`public/app-icons/`. An icon with `art` (Halloween, and now the default too) is a hand-made SVG in
+`resources/icons/`
 instead, which the script renders; it may use only rect, circle, line, polyline, polygon and one
 two-stop radialGradient. `--check` says whether the committed files still match. A new icon also
 needs its activity-alias in `AndroidManifest.xml`, its name in `AppIcons.java` and
