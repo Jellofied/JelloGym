@@ -1,19 +1,18 @@
 // The Actions hub (docs/LIFE_MODULES.md, nav rework): the disc, tapped while idle, opens this
-// instead of going straight into a session. The layout is the Nothing grid: square cards, the
+// instead of going straight into a session. The layout is the Nothing grid: fixed-height cards, the
 // icon top-left, the name and today's number at the bottom. Start workout leads and starts
 // directly; Habits, Water and Food open a small sheet with their one-tap controls; a weigh-in
-// opens its sheet; a note sits in the wide row under its own label, like the mock's
-// Support block. Sections follow the module switches.
+// opens its sheet. Sections follow the module switches. (The day-note pill used to sit in a wide
+// row under the grid; it was dropped from the hub, the day-note feature itself stays.)
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { fmtNum, todayISO } from '../lib/format.js'
 import { effectiveRoutines, lastBW } from '../lib/history.js'
-import { dayNoteLine, dayNoteOf } from '../lib/day-notes.js'
 import { isOn } from '../lib/modules.js'
 import { todayList } from '../lib/habits.js'
 import { goalProgress } from '../lib/water.js'
 import { addFood, dayFood, foodGoals, recentFoods } from '../lib/food.js'
-import { bwSheet, dayNoteSheet } from '../sheets.jsx'
+import { bwSheet } from '../sheets.jsx'
 import { t } from '../lib/i18n.js'
 import { foodAddSheet, savedPickerSheet } from './FoodSheets.jsx'
 import HabitsToday from './HabitsToday.jsx'
@@ -57,7 +56,6 @@ function QuickSheet({ onStart, close }) {
   const S = useStore(s => s.S)
   const routines = effectiveRoutines(S, todayISO())
   const name = routines.map(r => r.name).join(' + ')
-  const note = dayNoteOf(S, todayISO())
   const bw = lastBW(S)
   const deep = fn => () => { close(); fn() }
   const openSub = render => useUI.getState().openSheet(render)
@@ -96,13 +94,6 @@ function QuickSheet({ onStart, close }) {
   return <>
     <h3>{t('Actions')}</h3>
     <div className="quick-grid">{cards}</div>
-    <div className="lbl2 quick-note-lbl">{t('Note')}</div>
-    <button className="quick-pill" onClick={deep(() => dayNoteSheet(todayISO()))}>
-      <Icon name="note" />
-      <span className="qp-txt">{note ? `${t('Today')}: ${dayNoteLine(note, t)}` : t('Add a note')}</span>
-      <span className="qp-chev"><Icon name="chevronRight" /></span>
-    </button>
-    <div style={{ height: 10 }} />
   </>
 }
 

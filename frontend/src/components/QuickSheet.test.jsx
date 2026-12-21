@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// The Actions hub (nav rework): a grid of square cards. Start workout closes the hub and starts,
-// the Habits / Water / Food cards open a small sheet with their one-tap controls, weigh-in and
-// the day-note pill open theirs. Sections follow the module switches.
+// The Actions hub (nav rework): a grid of cards. Start workout closes the hub and starts,
+// the Habits / Water / Food cards open a small sheet with their one-tap controls, weigh-in
+// opens its sheet. Sections follow the module switches.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 describe('the Actions hub', () => {
-  it('is a grid of square cards titled Actions, starting with the workout', () => {
+  it('is a grid of cards titled Actions, starting with the workout', () => {
     seed({ modules: { water: true } })
     open()
     expect(host.querySelector('h3').textContent).toBe('Actions')
@@ -56,13 +56,12 @@ describe('the Actions hub', () => {
     expect(useUI.getState().sheets).toHaveLength(0)
   })
 
-  it('sections follow the module switches; Start and the note stay', () => {
+  it('sections follow the module switches', () => {
     seed({})
     open()
     expect(host.querySelector('.quick-grid').children).toHaveLength(2)   // Start + Weigh in
     expect(card('Water')).toBeFalsy()
     expect(card('Habits')).toBeFalsy()
-    expect(host.querySelector('.quick-pill').textContent).toContain('Add a note')
   })
 
   it('the water card opens the cups; they log with the Undo', () => {
@@ -115,14 +114,10 @@ describe('the Actions hub', () => {
     expect(useUI.getState().sheets).toHaveLength(2)   // the hub, then the picker in the food sheet's place
   })
 
-  it('weigh-in and a note open straight from the grid', () => {
+  it('weigh-in opens straight from the grid', () => {
     seed({})
     open()
     act(() => card('Weigh in').click())
-    expect(useUI.getState().sheets).toHaveLength(1)
-    useUI.setState({ sheets: [] })
-    open()
-    act(() => host.querySelector('.quick-pill').click())
     expect(useUI.getState().sheets).toHaveLength(1)
   })
 })
