@@ -100,6 +100,22 @@ describe('the Coach on a phone with its own key', () => {
     expect(f.lastError.detail).toMatch(/JSON|object/i)   // the validator's reason reaches the phone — there is no admin card
   })
 
+  it('every request carries a fresh x-opencode-session id (opencode Go routes and caches by it)', async () => {
+    // The header travels on the same call as the auth framing, but the two ids differ:
+    // a Coach run is one conversation of one request, so the docs' "stable per conversation"
+    // is a fresh id per request. Two runs must not share one.
+    const S = state()
+    await local.localReview(S)
+    await settle()
+    expect(wire.calls[0].init.headers['x-opencode-session']).toMatch(/^[A-Za-z0-9_-]{22}$/)
+    const first = wire.calls[0].init.headers['x-opencode-session']
+    local._resetLocal(); wire.calls = []
+    await local.localReview(state())
+    await settle()
+    expect(wire.calls[0].init.headers['x-opencode-session']).toMatch(/^[A-Za-z0-9_-]{22}$/)
+    expect(wire.calls[0].init.headers['x-opencode-session']).not.toBe(first)
+  })
+
   it('a provider refusal carries the provider’s own words, so the person holding the key can act on it', async () => {
     // A 4xx the adapter does not retry (429 would wait out two retries first); the wording is OpenAI's.
     wire.answer = { status: 404, body: { error: { message: 'The model `gpt-4o-mini-tts` does not exist or you do not have access to it.' } } }

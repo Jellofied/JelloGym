@@ -85,9 +85,31 @@ test('a configured model is appended, and nothing else is', () => {
   assert.equal(argvFor('o4-mini').length, argvFor(null).length + 2);
 });
 
+test('the OpenCode adapter asks once and carries no flag of its own', async () => {
+  // `run` is the one subcommand that answers without the TUI, and with no model configured
+  // the CLI falls back to the model its own config has as the default — an owner who runs
+  // OpenCode on this machine already has one. The prompt rides as an argv element, never a
+  // shell string, and stdin stays empty (unlike Codex's `-`): piping it too would hand the
+  // CLI a second, empty message.
+  const { argvFor } = await import('../coach/adapters/opencode.js');
+  assert.deepEqual(argvFor(null), ['run']);
+  assert.deepEqual(argvFor('opencode-go/glm-5.3-flash'), ['run', '--model', 'opencode-go/glm-5.3-flash']);
+});
+
+test('the OpenCode credential dir is handed over under XDG_DATA_HOME, the path its CLI reads', () => {
+  // OpenCode keeps its logins in $XDG_DATA_HOME/opencode, so jobEnv points that variable at
+  // CREDENTIAL_HOME — the same escape hatch Codex gets via CODEX_HOME. An owner reuses the
+  // login their local OpenCode already holds by pointing COACH_CREDENTIAL_DIR at it.
+  cfg.reset();
+  cfg.save({ enabled: true, provider: 'opencode' });
+  assert.equal(cfg.jobEnv('/tmp/job', { ok: true }).XDG_DATA_HOME, cfg.CREDENTIAL_HOME);
+  assert.equal(cfg.PROVIDERS.opencode.apiKeyEnv, null);
+  assert.equal(cfg.PROVIDERS.opencode.oauthEnv, null);
+});
+
 test('every adapter states whether it spawns a process — the privilege gate reads that, not an absence', () => {
   for (const [id, a] of Object.entries(ADAPTERS)) assert.equal(typeof a.spawns, 'boolean', `${id}.spawns`);
-  for (const id of ['fixture', 'claude', 'codex']) assert.equal(ADAPTERS[id].spawns, true, id);
+  for (const id of ['fixture', 'claude', 'codex', 'opencode']) assert.equal(ADAPTERS[id].spawns, true, id);
   for (const id of ['anthropic', 'openai', 'gemini', 'compatible']) {
     assert.equal(ADAPTERS[id].spawns, false, id);
     assert.equal(cfg.PROVIDERS[id].http, true, id);

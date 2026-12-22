@@ -58,9 +58,23 @@ export function setNotifier(fn) { notify = fn }
 // to an address on the home network (#913, providers.js phoneMayCall). The setup screen refuses
 // anything else up front; this is the same rule at the moment of the call, for a device file
 // written some other way and for every URL the adapters derive from the base.
-export const guardedFetch = (url, init) => (phoneMayCall(url)
-  ? nativeFetch(url, init)
-  : Promise.reject(new Error(t('Plain http:// only works for an address on your home network, like 192.168.x.x, a .local name or a Tailscale 100.x address. Anything on the internet needs https://.'))))
+//
+// Each request carries `x-opencode-session`: what opencode.ai's Go gateway routes and prompt-
+// caches by (its docs ask every agent client for a stable id per conversation; a Coach run is
+// one request, so one fresh id per request is exactly that). Endpoints that do not know the
+// header ignore it, which is what makes sending it always safe.
+const sessionId = () => {
+  const bytes = new Uint8Array(16)
+  ;(globalThis.crypto || {}).getRandomValues ? crypto.getRandomValues(bytes) : bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256) })
+  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b) })
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+export const guardedFetch = (url, init) => {
+  const headers = { ...(init ? init.headers : undefined), 'x-opencode-session': sessionId() }
+  return phoneMayCall(url)
+    ? nativeFetch(url, { ...init, headers })
+    : Promise.reject(new Error(t('Plain http:// only works for an address on your home network, like 192.168.x.x, a .local name or a Tailscale 100.x address. Anything on the internet needs https://.')))
+}
 
 const cfgOf = d => ({ provider: d.provider, providerOptions: d.baseUrl ? { [d.provider]: { baseUrl: d.baseUrl } } : {} })
 const envOf = (d, key) => (key ? { [HTTP_PROVIDERS[d.provider].apiKeyEnv]: key } : {})

@@ -65,6 +65,13 @@ export const PROVIDERS = {
     label: 'Codex (OpenAI)', runtime: 'Codex CLI',
     apiKeyEnv: 'CODEX_API_KEY', oauthEnv: null, credentialHomeEnv: 'CODEX_HOME'
   },
+  // OpenCode is a CLI the owner already runs on this machine, so it usually brings its own
+  // login: its credentials live under XDG_DATA_HOME/opencode, which is why the row points
+  // credentialHomeEnv there rather than naming a key. No key is ever pasted into the app.
+  opencode: {
+    label: 'OpenCode (local)', runtime: 'OpenCode CLI',
+    apiKeyEnv: null, oauthEnv: null, credentialHomeEnv: 'XDG_DATA_HOME'
+  },
   // The plain-HTTPS providers — Anthropic, OpenAI, Gemini and any OpenAI-compatible endpoint.
   // Described once in core/providers.js so the phone's picker and this table cannot disagree.
   // They spawn nothing and need no runtime in the image: the default api image runs them.
